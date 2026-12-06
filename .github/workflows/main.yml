@@ -23,9 +23,11 @@ jobs:
       - name: Convert index.html to Android project
         run: |
           set -e
-          test -f index.html
+          for z in *.zip; do [ -f "$z" ] && unzip -o "$z" -d unzipped; done || true
+          SRC=$(find . -name index.html -not -path './twa/*' | head -n 1)
+          if [ -z "$SRC" ]; then echo "index.html not found. Files:"; ls -R; exit 1; fi
           mkdir -p twa/app/src/main/assets twa/app/src/main/java/ir/notro/shahednews
-          cp index.html twa/app/src/main/assets/index.html
+          cp "$SRC" twa/app/src/main/assets/index.html
 
           cat > twa/settings.gradle <<'EOF'
           pluginManagement {
